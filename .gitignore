@@ -1,0 +1,10 @@
+runs/
+result/
+result_mock/
+submitted/
+*.csv
+*.npz
+*.npy
+*.jsonl
+__pycache__/
+.ipynb_checkpoints/

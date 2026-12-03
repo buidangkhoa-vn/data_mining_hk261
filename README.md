@@ -1,3 +1,5 @@
+# data_mining_hk261
+
 ## Phương pháp
 
 1. **Mô hình cơ sở.** Mỗi mô hình cho dự đoán out-of-fold trên 5 fold cố định của 2 494 bài train; dự đoán test là trung bình qua 5 fold.
@@ -52,4 +54,3 @@ Ghi chú:
 - Mô hình cần nhiều VRAM hơn GPU hiện có sẽ bị bỏ qua (LLM 32B cần từ 85 GB). Bài nộp chạy trên RTX PRO 6000 96 GB.
 - `MAILTO` và `S2_API_KEY` ở cell 1 là tùy chọn, dùng khi gọi API OpenAlex và Semantic Scholar.
 - Nếu đặt hai file đã nộp vào `DATA_DIR/submitted/`, cell cuối in mức trùng khớp giữa file đã nộp và file vừa sinh.
-# data_mining_hk261
