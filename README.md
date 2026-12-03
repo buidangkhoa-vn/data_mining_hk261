@@ -16,21 +16,30 @@ Stack cơ sở là hồi quy logistic đa lớp một tầng trên các mô hìn
 
 Các bước TAPT/DAPT, paraphrase tiêu đề, trọng số ICLP theo phân phối test, pseudo-label, lan truyền nhãn, mô hình đồ thị và láng giềng theo thứ tự `id` có dùng đầu vào (không có nhãn) của 596 bài test. Nhãn test không được dùng ở bất kỳ bước nào.
 
-## Đánh giá
+## Cấu trúc source code
 
-- 596 bài train (không tính venue ICLP) được giữ riêng làm lockbox.
-- Phần train còn lại chia đôi theo venue: nửa *tune* để chỉnh mô hình, nửa *confirm* để xác nhận.
-- HM validation là trung bình trên 1 000 tập 298 bài lấy từ 1 318 bài confirm + lockbox, cùng tỉ lệ venue với test. CI90 của Δ lấy bằng bootstrap theo bài (200 lần × 100 tập).
+```
+.
+├── notebooks/
+│   └── pipeline.ipynb
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
-| File | Số bài | HM validation | Δ so với stack cơ sở (CI90) | Public |
-|---|---|---|---|---|
-| Stack cơ sở, E[gain] > 0.20 | 371 | 0.6333 | – | – |
-| `final_twostage_stack_iso` | 371 | 0.6425 | +0.0092 (+0.0010; +0.0147) | 0.66941 |
-| `final_twostage_stack_mix_a0_25_t0_31` | 337 | 0.6418 | +0.0085 (+0.0010; +0.0169) | 0.67698 |
+Toàn bộ pipeline nằm trong `notebooks/pipeline.ipynb`, chạy tuần tự từ trên xuống:
 
-Độ lệch chuẩn của HM trên một tập 298 bài khoảng 0.018, nên chênh lệch Public giữa hai file (0.0076) nằm trong nhiễu của một tập.
+| Cell | Nội dung |
+|---|---|
+| 1 | Cấu hình: `DATA_DIR`, danh sách mô hình fine-tune, siêu tham số |
+| 2–5 | Cài đặt thư viện, đọc dữ liệu, chia fold, hàm tính HM và các tập kiểm định, luật dựng danh sách |
+| 6–8 | Bổ sung metadata (OpenAlex, Semantic Scholar), danh sách tài liệu tham khảo, nơi lưu dự đoán của mô hình cơ sở |
+| 9–19 | TF-IDF, embedding đóng băng, TAPT/DAPT, trọng số ICLP, cờ chất lượng dữ liệu, chủ đề, paraphrase tiêu đề, prompt có láng giềng, hàm hỗ trợ ensemble |
+| 20–25 | Fine-tune encoder và LLM, kNN trong không gian fine-tune, bagging, cross-encoder theo cặp, pseudo-label, LLM in-context |
+| 26–34 | Láng giềng và tác giả, tài liệu tham khảo và embedding của chúng, thứ tự `id`, cấu trúc kỷ yếu, hồ sơ người đọc, luật kết hợp, đồ thị đồng tác giả, lan truyền nhãn, bộ phân loại cổ điển, mô hình đồ thị |
+| 35 | Stacking hai tầng, ghi 2 file nộp và bảng validation |
 
-## Chạy lại
+## Cách chạy
 
 Dữ liệu cuộc thi không có trong repo. Đặt dữ liệu trên Google Drive theo cấu trúc:
 
@@ -53,4 +62,3 @@ Ghi chú:
 - Mọi mô hình được cache trong `DATA_DIR/runs/v1/cache/`, nên lần chạy sau chỉ tính phần còn thiếu.
 - Mô hình cần nhiều VRAM hơn GPU hiện có sẽ bị bỏ qua (LLM 32B cần từ 85 GB). Bài nộp chạy trên RTX PRO 6000 96 GB.
 - `MAILTO` và `S2_API_KEY` ở cell 1 là tùy chọn, dùng khi gọi API OpenAlex và Semantic Scholar.
-- Nếu đặt hai file đã nộp vào `DATA_DIR/submitted/`, cell cuối in mức trùng khớp giữa file đã nộp và file vừa sinh.
